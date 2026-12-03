@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physioterabyte</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1>Physioterabyte</h1>
+        <p class="subtitle">Evaluación por competencias en Fisioterapia según InfoData</p>
+      </div>
+      <div id="barra-usuario" class="user-bar hidden">
+        <span id="saludo-usuario"></span>
+        <button type="button" id="btn-abrir-perfil" class="btn btn-secondary btn-sm">Mi perfil</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA 0: PRIMERA VEZ (ONBOARDING) -->
+    <section id="pantalla-onboarding" class="card hidden" aria-labelledby="titulo-onboarding">
+      <h2 id="titulo-onboarding">Bienvenido a Physioterabyte</h2>
+      <p class="helper-text">Estos datos se solicitan solo la primera vez y podrás modificarlos luego en tu perfil.</p>
+
+      <form id="form-onboarding" novalidate>
+        <div class="field">
+          <label for="onb-nombre">Nombre o nickname</label>
+          <input type="text" id="onb-nombre" maxlength="80" placeholder="Ej. FisioJuan o Juan Pérez" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="onb-condicion">Condición</label>
+            <select id="onb-condicion">
+              <option value="Estudiante">Estudiante</option>
+              <option value="Profesional">Profesional</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="onb-pais-residencia">País de residencia actual</label>
+            <select id="onb-pais-residencia"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="onb-pais-estudios">País de estudios</label>
+            <select id="onb-pais-estudios"></select>
+          </div>
+
+          <div class="field">
+            <label for="onb-universidad">Universidad de estudios</label>
+            <select id="onb-universidad"></select>
+          </div>
+        </div>
+
+        <div id="onb-otra-uni-box" class="field hidden">
+          <label for="onb-otra-uni-input">Especifica tu universidad (se agregará al catálogo del país)</label>
+          <input type="text" id="onb-otra-uni-input" maxlength="120" placeholder="Escribe el nombre de la universidad" />
+        </div>
+
+        <p id="onb-error" class="error-text" role="alert" aria-live="polite"></p>
+
+        <div class="actions">
+          <button type="submit" id="btn-guardar-onboarding" class="btn btn-primary">Guardar y continuar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PANTALLA PERFIL (EDITAR DATOS INICIALES) -->
+    <section id="pantalla-perfil" class="card hidden" aria-labelledby="titulo-perfil">
+      <h2 id="titulo-perfil">Perfil del usuario</h2>
+
+      <form id="form-perfil" novalidate>
+        <div class="field">
+          <label for="perf-nombre">Nombre o nickname</label>
+          <input type="text" id="perf-nombre" maxlength="80" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="perf-condicion">Condición</label>
+            <select id="perf-condicion">
+              <option value="Estudiante">Estudiante</option>
+              <option value="Profesional">Profesional</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="perf-pais-residencia">País de residencia actual</label>
+            <select id="perf-pais-residencia"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="perf-pais-estudios">País de estudios</label>
+            <select id="perf-pais-estudios"></select>
+          </div>
+
+          <div class="field">
+            <label for="perf-universidad">Universidad de estudios</label>
+            <select id="perf-universidad"></select>
+          </div>
+        </div>
+
+        <div id="perf-otra-uni-box" class="field hidden">
+          <label for="perf-otra-uni-input">Especifica tu universidad (se agregará al catálogo del país)</label>
+          <input type="text" id="perf-otra-uni-input" maxlength="120" placeholder="Escribe el nombre de la universidad" />
+        </div>
+
+        <p id="perf-error" class="error-text" role="alert" aria-live="polite"></p>
+
+        <div class="actions">
+          <button type="submit" id="btn-guardar-perfil" class="btn btn-primary">Guardar cambios</button>
+          <button type="button" id="btn-cancelar-perfil" class="btn btn-secondary">Volver</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PANTALLA 1: CUESTIONARIO DE SESIÓN (CADA ACCESO) -->
+    <section id="pantalla-config" class="card hidden" aria-labelledby="titulo-config">
+      <h2 id="titulo-config">Configuración de la evaluación</h2>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="select-competencia">1. Nivel de Competencia</label>
+          <select id="select-competencia">
+            <option value="Junior">Junior (1° a 4° ciclo)</option>
+            <option value="Semisenior">Semisenior (5° a 7° ciclo)</option>
+            <option value="Senior">Senior (8° a 10° ciclo)</option>
+            <option value="Especialista">Especialista (Especialidad)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="select-modo">2. Nivel de Complejidad (20 preguntas)</label>
+          <select id="select-modo"></select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="select-modalidad-act">3. Tipo de actividad</label>
+          <select id="select-modalidad-act">
+            <option value="Individual">Individual (análisis personal + tiempo de demora)</option>
+            <option value="Grupal">Grupal (competencia individual por proporción aciertos/puntaje vs. tiempo)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="select-asignaturas">Asignaturas del nivel</label>
+          <select id="select-asignaturas"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="select-docente-sesion">Retroalimentación del docente</label>
+        <select id="select-docente-sesion">
+          <option value="bueno">Profesor Bueno</option>
+          <option value="malo">Profesor Malo</option>
+          <option value="azar">Al azar</option>
+        </select>
+      </div>
+
+      <!-- Panel exclusivo para actividad grupal (competencia entre individuos conectados o por enlace) -->
+      <div id="campo-grupo" class="group-invite-box hidden">
+        <p class="helper-text" style="margin-top: 0;">
+          <strong>Actividad grupal:</strong> compiten varios individuos conectados o unidos mediante enlace de invitación. El ganador se define por la proporción de respuestas correctas y puntaje frente al tiempo empleado.
+        </p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="input-codigo-sala">Código de sala grupal</label>
+            <input type="text" id="input-codigo-sala" maxlength="32" placeholder="Ej. FISIO-101" />
+          </div>
+
+          <div class="field">
+            <label for="input-enlace-sala">Enlace de invitación</label>
+            <div class="invite-row">
+              <input type="text" id="input-enlace-sala" readonly aria-label="Enlace de invitación a la sala grupal" />
+              <button type="button" id="btn-copiar-enlace" class="btn btn-secondary btn-sm">Copiar enlace</button>
+              <button type="button" id="btn-nueva-sala" class="btn btn-secondary btn-sm">Nueva sala</button>
+            </div>
+          </div>
+        </div>
+        <p id="estado-enlace-sala" class="helper-text hidden"></p>
+      </div>
+
+      <p id="aviso-banco" class="helper-text"></p>
+
+      <div class="actions">
+        <button type="button" id="btn-iniciar" class="btn btn-primary">Iniciar evaluación</button>
+        <button type="button" id="btn-ver-stats" class="btn btn-secondary">Estadísticas y análisis</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: EVALUACIÓN -->
+    <section id="pantalla-test" class="card hidden" aria-labelledby="enunciado-pregunta">
+      <div class="test-meta">
+        <span id="indicador-progreso">Pregunta 1 de 20</span>
+        <span id="indicador-cronometro" aria-live="off">Tiempo sesión: 00:00 · Ítem: 00s</span>
+      </div>
+      <div id="indicador-etiquetas" class="sub-meta"></div>
+
+      <h2 id="enunciado-pregunta" class="question-title"></h2>
+      <div id="contenedor-multimedia" class="media-box hidden"></div>
+      <div id="contenedor-opciones" class="options-list"></div>
+
+      <div class="field" style="margin-top: 14px;">
+        <label style="display: inline-flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer;">
+          <input type="checkbox" id="chk-marcar-repaso" />
+          <span>Marcar esta pregunta como tema a reforzar / profundizar</span>
+        </label>
+      </div>
+
+      <!-- Panel de confirmación para salir o culminar antes de terminar -->
+      <div id="panel-salida-examen" class="breakdown-box hidden" role="dialog" aria-live="polite">
+        <p id="texto-salida-examen" class="helper-text" style="margin-top: 0;"></p>
+        <div class="actions">
+          <button type="button" id="btn-confirmar-culminar" class="btn btn-primary btn-sm">Culminar y ver resultados</button>
+          <button type="button" id="btn-confirmar-abandonar" class="btn btn-danger btn-sm">Abandonar sin guardar</button>
+          <button type="button" id="btn-seguir-examen" class="btn btn-secondary btn-sm">Seguir evaluando</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-siguiente" class="btn btn-primary" disabled>Siguiente</button>
+        <button type="button" id="btn-salir-examen" class="btn btn-secondary">Salir / Culminar</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS Y RETROALIMENTACIÓN DOCENTE -->
+    <section id="pantalla-resultados" class="card hidden" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados">Resultados y retroalimentación</h2>
+      <div id="resumen-puntaje" class="score-box"></div>
+
+      <!-- Comparativa / ganador grupal (visible en actividad grupal) -->
+      <div id="bloque-grupal-resultados" class="breakdown-box hidden"></div>
+
+      <div id="tarjeta-avatar" class="avatar-box">
+        <div id="avatar-badge" class="avatar-badge"></div>
+        <p id="mensaje-avatar" class="avatar-text"></p>
+      </div>
+
+      <div id="detalle-bloques" class="breakdown-box"></div>
+
+      <!-- Análisis individual del tiempo de demora y refuerzo -->
+      <div id="detalle-tiempos-dificultad" class="breakdown-box"></div>
+
+      <div class="field">
+        <label for="input-tema-solicitado">¿Qué tema o área de fisioterapia te gustaría profundizar en próximas evaluaciones? (opcional)</label>
+        <input type="text" id="input-tema-solicitado" maxlength="120" placeholder="Ej. Control motor en ACV, marcha patológica, ventilación mecánica..." />
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-guardar-tema" class="btn btn-secondary btn-sm">Registrar tema</button>
+        <button type="button" id="btn-pro-analisis" class="btn btn-secondary btn-sm">Análisis clínico por ítem (Pro)</button>
+      </div>
+      <p id="aviso-tema-pro" class="helper-text hidden"></p>
+
+      <div class="actions">
+        <button type="button" id="btn-nuevo-test" class="btn btn-primary">Nueva evaluación</button>
+        <button type="button" id="btn-ir-stats" class="btn btn-secondary">Estadísticas y análisis</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: ESTADÍSTICAS Y ANÁLISIS -->
+    <section id="pantalla-stats" class="card hidden" aria-labelledby="titulo-stats">
+      <h2 id="titulo-stats">Estadísticas de progreso, tiempo de demora y dificultad</h2>
+      <div id="resumen-general-stats" class="score-box"></div>
+
+      <div id="analisis-complejidad" class="breakdown-box"></div>
+
+      <!-- Preguntas con mayor error y mayor tiempo de demora para el análisis general -->
+      <div id="analisis-dificultad-preguntas" class="breakdown-box"></div>
+
+      <div class="chart-wrapper">
+        <canvas id="grafico-progresion" aria-label="Gráfico de progresión porcentual por intento"></canvas>
+      </div>
+
+      <div id="historial-intentos" style="margin-top: 16px;"></div>
+
+      <div class="actions">
+        <button type="button" id="btn-volver-config" class="btn btn-primary">Nueva configuración</button>
+        <button type="button" id="btn-borrar-stats" class="btn btn-danger">Limpiar historial</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      Physioterabyte · Todos los derechos reservados.
+    </footer>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
